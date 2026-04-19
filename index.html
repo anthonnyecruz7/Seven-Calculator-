@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEVEN CALCULATOR - PRO VERSION</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        /* Modo Escuro Padrão */
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --container-bg: rgba(255, 255, 255, 0.05);
+            --gold: #d4af37;
+            --neon-blue: #00f2ff;
+            --button-bg: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            margin: 0; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Outfit', sans-serif;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* --- Splash Screen --- */
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f0f1a; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            animation: fadeOut 1s ease 2.5s forwards;
+        }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+        /* --- Paywall Centralizado --- */
+        #paywall {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9998;
+        }
+        .paywall-box { 
+            border: 1px solid var(--gold); padding: 32px; border-radius: 20px; 
+            background: var(--container-bg); backdrop-filter: blur(10px);
+            text-align: center; width: 80%; max-width: 400px;
+        }
+        .paywall-box h2 { color: var(--gold); margin-bottom: 8px; }
+        .price-info { color: var(--gold); font-size: 14px; margin-bottom: 24px; }
+        .btn-unlock { background: linear-gradient(135deg, var(--gold), #8b6e22); color: black; padding: 16px 32px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; }
+
+        /* --- Calculadora --- */
+        #calculator { 
+            display: none; background: var(--container-bg); backdrop-filter: blur(24px); 
+            padding: 24px; border-radius: 32px; border: 1px solid rgba(128,128,128,0.1); 
+            width: 100%; max-width: 400px;
+        }
+        #display { 
+            width: 100%; height: 80px; font-size: 32px; text-align: right; 
+            margin-bottom: 24px; padding: 16px; box-sizing: border-box;
+            border: none; border-radius: 20px; background: rgba(128,128,128,0.1); 
+            color: var(--neon-blue); font-weight: 600; 
+        }
+        
+        .buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        button { padding: 16px 0; border: none; border-radius: 12px; background: var(--button-bg); color: var(--text-color); cursor: pointer; font-size: 16px; transition: 0.2s; }
+        button:hover { background: rgba(128,128,128,0.2); }
+        .btn-math { color: var(--neon-blue); }
+        .btn-equal { background: linear-gradient(135deg, var(--gold), #8b6e22); grid-column: span 2; color: #000; font-weight: bold; }
+        .btn-exit { background: #333; color: white; grid-column: span 5; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div style="font-size: 60px; color: var(--gold);">7</div>
+        <h1>SEVEN CALCULATOR</h1>
+        <p>Seja bem-vindo(a/e*)✨️</p>
+        <p style="font-size: 12px; opacity: 0.7;">Feito by Anthônnye Cruz 🔮</p>
+    </div>
+
+    <div id="paywall">
+        <div class="paywall-box">
+            <h2>ACESSO PREMIUM</h2>
+            <p class="price-info">Contribuição mínima: $9,99 | Máximo: Ilimitado</p>
+            <button class="btn-unlock" onclick="processPayment()">PAGAR E DESBLOQUEAR AGORA</button>
+        </div>
+    </div>
+
+    <div id="calculator">
+        <input type="text" id="display" disabled placeholder="0">
+        <div class="buttons">
+            <button onclick="memClear()">MC</button> <button onclick="memRecall()">MR</button> <button onclick="memAdd()">M+</button> <button onclick="memSub()">M-</button> <button onclick="clearAll()">AC</button>
+            <button class="btn-math" onclick="mathFunc('sin')">sin</button> <button class="btn-math" onclick="mathFunc('cos')">cos</button> <button class="btn-math" onclick="mathFunc('tan')">tan</button> <button class="btn-math" onclick="mathFunc('log')">log</button> <button class="btn-math" onclick="deleteLast()">C</button>
+            <button class="btn-math" onclick="mathFunc('sqrt')">√</button> <button class="btn-math" onclick="appendToDisplay('**')">^</button> <button class="btn-math" onclick="appendToDisplay('(')">(</button> <button class="btn-math" onclick="appendToDisplay(')')">)</button> <button class="btn-math" onclick="appendToDisplay('3.1415')">π</button>
+            <button onclick="appendToDisplay('7')">7</button> <button onclick="appendToDisplay('8')">8</button> <button onclick="appendToDisplay('9')">9</button> <button class="btn-math" onclick="appendToDisplay('/')">÷</button> <button class="btn-math" onclick="calculatePercent()">%</button>
+            <button onclick="appendToDisplay('4')">4</button> <button onclick="appendToDisplay('5')">5</button> <button onclick="appendToDisplay('6')">6</button> <button class="btn-math" onclick="appendToDisplay('*')">×</button> <button class="btn-math" onclick="simpleInterest()">Juros</button>
+            <button onclick="appendToDisplay('1')">1</button> <button onclick="appendToDisplay('2')">2</button> <button onclick="appendToDisplay('3')">3</button> <button class="btn-math" onclick="appendToDisplay('-')">-</button> <button class="btn-equal" onclick="calculate()">=</button>
+            <button onclick="appendToDisplay('0')">0</button> <button onclick="appendToDisplay('.')">.</button> <button class="btn-math" style="grid-column: span 2" onclick="appendToDisplay('+')">+</button>
+            <button class="btn-exit" onclick="exitApp()">Sair</button>
+        </div>
+    </div>
+
+    <script>
+        function processPayment() {
+            alert("Grato por nos apoiar ❤️");
+            window.open('https://linknabio.gg/joo_antnio_gonal', '_blank');
+            document.getElementById('paywall').style.display = 'none';
+            document.getElementById('calculator').style.display = 'block';
+        }
+
+        function exitApp() {
+            alert("Até Logo😉");
+        }
+
+        const display = document.getElementById('display');
+        let memory = 0;
+
+        function appendToDisplay(v) { display.value += v; }
+        function clearAll() { display.value = ''; }
+        function deleteLast() { display.value = display.value.slice(0, -1); }
+        function calculate() { try { display.value = eval(display.value); } catch { display.value = 'Erro'; } }
+        function memAdd() { memory += parseFloat(eval(display.value) || 0); }
+        function memSub() { memory -= parseFloat(eval(display.value) || 0); }
+        function memRecall() { display.value += memory; }
+        function memClear() { memory = 0; }
+        function mathFunc(t) {
+            let val = parseFloat(eval(display.value));
+            if(t === 'sqrt') display.value = Math.sqrt(val);
+            if(t === 'sin') display.value = Math.sin(val * Math.PI/180);
+            if(t === 'cos') display.value = Math.cos(val * Math.PI/180);
+            if(t === 'tan') display.value = Math.tan(val * Math.PI/180);
+            if(t === 'log') display.value = Math.log10(val);
+        }
+        function calculatePercent() { display.value = eval(display.value) / 100; }
+        function simpleInterest() {
+            let val = prompt("Calcular Juros (PV * (1 + i*n)). Ex: 100,0.1,2:");
+            if(val) {
+                let [pv, i, n] = val.split(',').map(Number);
+                display.value = pv * (1 + (i * n));
+            }
+        }
+    </script>
+</body>
+</html>
